@@ -1,0 +1,196 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Quiz Futebol Brasileiro</title>
+
+<style>
+body{
+font-family:Arial,sans-serif;
+background:linear-gradient(135deg,#0044ff,#8000ff);
+color:white;
+text-align:center;
+padding:20px;
+}
+
+.container{
+max-width:800px;
+margin:auto;
+background:rgba(255,255,255,0.15);
+padding:20px;
+border-radius:15px;
+}
+
+button{
+width:100%;
+padding:12px;
+margin:8px 0;
+border:none;
+border-radius:10px;
+cursor:pointer;
+font-size:16px;
+}
+
+button:hover{
+transform:scale(1.02);
+}
+
+#progresso{
+width:100%;
+height:25px;
+background:#ccc;
+border-radius:20px;
+overflow:hidden;
+margin-bottom:20px;
+}
+
+#barra{
+height:100%;
+width:0%;
+background:lime;
+}
+
+.info{
+display:flex;
+justify-content:space-around;
+font-size:20px;
+margin-bottom:15px;
+font-weight:bold;
+}
+</style>
+</head>
+<body>
+
+<div class="container">
+
+<h1>⚽ Quiz Corinthians x Flamengo x Cruzeiro ⚽</h1>
+
+<div id="progresso">
+<div id="barra"></div>
+</div>
+
+<div class="info">
+<div>✅ Acertos: <span id="acertos">0</span></div>
+<div>❌ Erros: <span id="erros">0</span></div>
+</div>
+
+<h2 id="pergunta"></h2>
+
+<div id="respostas"></div>
+
+</div>
+
+<script>
+
+const perguntas = [
+
+{pergunta:"Em que ano o Corinthians foi fundado?",respostas:["1910","1905","1920","1898"],correta:0},
+{pergunta:"Qual é o apelido do Corinthians?",respostas:["Timão","Raposa","Galo","Peixe"],correta:0},
+{pergunta:"Qual estádio é a casa do Corinthians?",respostas:["Morumbi","Neo Química Arena","Maracanã","Mineirão"],correta:1},
+{pergunta:"Qual é a cor principal do Corinthians?",respostas:["Azul","Verde","Preto e Branco","Amarelo"],correta:2},
+{pergunta:"Em qual cidade fica o Corinthians?",respostas:["Rio","Belo Horizonte","Curitiba","São Paulo"],correta:3},
+{pergunta:"Quem era conhecido como Doutor?",respostas:["Sócrates","Cássio","Ronaldo","Neto"],correta:0},
+{pergunta:"Quem foi goleiro campeão mundial em 2012?",respostas:["Cássio","Dida","Carlos Miguel","Júlio César"],correta:0},
+{pergunta:"Quem o Corinthians venceu no Mundial 2012?",respostas:["Liverpool","Chelsea","Real Madrid","Barcelona"],correta:1},
+{pergunta:"Qual torcida organizada é famosa?",respostas:["Gaviões da Fiel","Máfia Azul","Raça Rubro Negra","Galoucura"],correta:0},
+{pergunta:"Qual mascote do Corinthians?",respostas:["Mosqueteiro","Raposa","Urubu","Galo"],correta:0},
+
+{pergunta:"Qual é o apelido do Flamengo?",respostas:["Mengão","Timão","Raposa","Peixe"],correta:0},
+{pergunta:"Qual mascote do Flamengo?",respostas:["Urubu","Leão","Raposa","Mosqueteiro"],correta:0},
+{pergunta:"Qual estádio mais utilizado pelo Flamengo?",respostas:["Mineirão","Maracanã","Morumbi","Neo Química"],correta:1},
+{pergunta:"Qual cidade do Flamengo?",respostas:["São Paulo","Rio de Janeiro","Curitiba","Brasília"],correta:1},
+{pergunta:"Quais são as cores do Flamengo?",respostas:["Azul e Branco","Verde e Branco","Preto e Vermelho","Amarelo"],correta:2},
+{pergunta:"Maior ídolo do Flamengo?",respostas:["Zico","Pelé","Ronaldo","Alex"],correta:0},
+{pergunta:"Em que ano ganhou a Libertadores de 2019?",respostas:["2019","2018","2020","2017"],correta:0},
+{pergunta:"Quem treinava o Flamengo em 2019?",respostas:["Tite","Dorival","Jorge Jesus","Abel"],correta:2},
+{pergunta:"Qual torcida organizada famosa?",respostas:["Gaviões","Máfia Azul","Raça Rubro Negra","Independente"],correta:2},
+{pergunta:"Qual animal representa o Flamengo?",respostas:["Urubu","Raposa","Peixe","Leão"],correta:0},
+
+{pergunta:"Qual mascote do Cruzeiro?",respostas:["Urubu","Raposa","Mosqueteiro","Galo"],correta:1},
+{pergunta:"Qual cidade do Cruzeiro?",respostas:["Belo Horizonte","Rio","São Paulo","Curitiba"],correta:0},
+{pergunta:"Qual cor principal do Cruzeiro?",respostas:["Azul","Verde","Vermelho","Preto"],correta:0},
+{pergunta:"Qual estádio utiliza?",respostas:["Mineirão","Maracanã","Morumbi","Neo Química"],correta:0},
+{pergunta:"Qual constelação está no escudo?",respostas:["Órion","Cruzeiro do Sul","Ursa Maior","Andrômeda"],correta:1},
+{pergunta:"Qual apelido do Cruzeiro?",respostas:["Raposa","Galo","Leão","Peixe"],correta:0},
+{pergunta:"Grande ídolo do Cruzeiro?",respostas:["Alex","Pelé","Rivelino","Zico"],correta:0},
+{pergunta:"Maior rival do Cruzeiro?",respostas:["Flamengo","Corinthians","Atlético Mineiro","Vasco"],correta:2},
+{pergunta:"Em qual estado fica o Cruzeiro?",respostas:["Bahia","São Paulo","Minas Gerais","Rio"],correta:2},
+{pergunta:"Qual torcida organizada famosa?",respostas:["Máfia Azul","Gaviões","Raça","Galoucura"],correta:0}
+
+];
+
+let atual = 0;
+let acertos = 0;
+let erros = 0;
+
+function mostrarPergunta(){
+
+let p = perguntas[atual];
+
+document.getElementById("pergunta").innerText =
+`${atual+1}/${perguntas.length} - ${p.pergunta}`;
+
+let respostas = document.getElementById("respostas");
+respostas.innerHTML="";
+
+p.respostas.forEach((resp,i)=>{
+let btn=document.createElement("button");
+btn.innerText=resp;
+btn.onclick=()=>responder(i);
+respostas.appendChild(btn);
+});
+
+document.getElementById("barra").style.width =
+((atual)/perguntas.length)*100+"%";
+}
+
+function responder(indice){
+
+if(indice===perguntas[atual].correta){
+acertos++;
+document.getElementById("acertos").innerText=acertos;
+alert("✅ Acertou!");
+}else{
+erros++;
+document.getElementById("erros").innerText=erros;
+alert("❌ Errou!");
+}
+
+atual++;
+
+if(atual<perguntas.length){
+mostrarPergunta();
+}else{
+finalizar();
+}
+}
+
+function finalizar(){
+
+document.getElementById("barra").style.width="100%";
+
+document.querySelector(".container").innerHTML=`
+<h1>🏆 Quiz Finalizado!</h1>
+
+<h2>✅ Acertos: ${acertos}</h2>
+
+<h2>❌ Erros: ${erros}</h2>
+
+<h2>📊 Aproveitamento:
+${Math.round((acertos/perguntas.length)*100)}%</h2>
+
+<h2>Obrigado por jogar!</h2>
+
+<button onclick="location.reload()">
+🔄 Jogar Novamente
+</button>
+`;
+}
+
+mostrarPergunta();
+
+</script>
+
+</body>
+</html>
